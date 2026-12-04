@@ -1,0 +1,4 @@
+platform,signature,epithelial_genes_used,mesenchymal_or_emt_genes_used
+Affymetrix HT_HG-U133A (~500 samples),Canonical 16-gene EMT,3,12
+Affymetrix HT_HG-U133A (~500 samples),Tan tumor 315,127,157
+Affymetrix HT_HG-U133A (~500 samples),MSigDB Hallmark EMT 200,0,186

@@ -1,0 +1,713 @@
+\documentclass[12pt,a4paper,oneside]{report}
+\usepackage{cmap} % Ensures proper character mapping in PDF (fixes ligature search/copy)
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern} % Clean scalable fonts with full ligature support (fi, fl, ff)
+\usepackage{microtype} % Improves typography and spacing
+\usepackage[a4paper,left=1.25in,right=1in,top=1in,bottom=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{setspace}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\newcommand{\thesistitle}{Disentangling Tumor-Cell Epithelial--Mesenchymal Transition from Stromal Contamination in Bulk Transcriptomes of TCGA Ovarian Cancer}
+\newcommand{\authorname}{Shivansh Singh Parihar}
+\newcommand{\rollno}{25CS60R30}
+\newcommand{\supname}{Prof. [Supervisor Name]} % Update with your supervisor's full official name
+\newcommand{\submissiondate}{November 2026}
+
+\setstretch{1.3}
+\setlength{\emergencystretch}{3em}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+
+\begin{document}
+
+\pagenumbering{roman}
+\begin{titlepage}
+\centering
+\vspace*{0.5cm}
+{\Large\bfseries \thesistitle\par}
+\vspace{1.4cm}
+{\itshape Thesis to be submitted in partial fulfillment of the\\ requirements for the degree\par}
+\vspace{0.5cm}
+{\itshape of\par}
+\vspace{0.4cm}
+{\Large\bfseries Master of Technology\par}
+\vspace{0.6cm}
+{\itshape by\par}
+\vspace{0.6cm}
+{\Large\bfseries \authorname\\ \rollno\par}
+\vspace{0.7cm}
+{Under the guidance of\par}
+\vspace{0.5cm}
+{\Large\bfseries \supname\par}
+\vspace{0.8cm}
+\includegraphics[width=3.6cm]{figures/iitkgp_logo.png}\par
+\vfill
+{\large\bfseries COMPUTER SCIENCE AND ENGINEERING\\[6pt] INDIAN INSTITUTE OF TECHNOLOGY KHARAGPUR\par}
+\end{titlepage}
+
+\setcounter{page}{2}
+\noindent
+\begin{minipage}[t]{0.45\textwidth}
+\vspace{0pt}
+\includegraphics[width=2.8cm]{figures/iitkgp_logo.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.50\textwidth}
+\vspace{0pt}
+Department of Computer Science and Engineering\\
+Indian Institute of Technology Kharagpur\\
+India - 721302
+\end{minipage}
+\par\vspace{0.4cm}\noindent\rule{\textwidth}{0.6pt}
+\vspace{1.5cm}
+\begin{center}{\LARGE\bfseries CERTIFICATE}\end{center}
+\vspace{0.6cm}
+\noindent This is to certify that we have examined the thesis entitled \textbf{\thesistitle}, submitted by \textbf{\authorname} (Roll Number: \textit{\rollno}) a postgraduate student of \textbf{Department of Computer Science and Engineering} in partial fulfillment for the award of degree of Master of Technology. We hereby accord our approval of it as a study carried out and presented in a manner required for its acceptance in partial fulfillment for the Post Graduate Degree for which it has been submitted. The thesis has fulfilled all the requirements as per the regulations of the Institute and has reached the standard needed for submission.
+
+\vspace{2.5cm}
+\hfill\begin{minipage}{0.48\textwidth}
+\rule{\textwidth}{0.6pt}\\
+\centering{\Large\bfseries Supervisor}\\[6pt]
+\raggedright\textbf{\supname}\\
+\textbf{Department of Computer Science and Engineering}\\
+Indian Institute of Technology Kharagpur
+\end{minipage}
+
+\vfill
+\noindent\textbf{\large Place: Kharagpur}\\
+\textbf{\large Date:} \submissiondate
+\clearpage
+
+\chapter*{ACKNOWLEDGEMENTS}
+\addcontentsline{toc}{chapter}{Acknowledgements}
+First and foremost, I take this opportunity to express my sincere gratitude to my supervisor, \supname, for the guidance, patience and constant encouragement provided throughout this work. The careful framing of each task, from the initial glossary of molecular biology terms to the question of whether EMT scores reflect tumor biology or stromal admixture, shaped both the direction and the rigour of this thesis.
+
+I extend my appreciation to the Department of Computer Science and Engineering and all its staff for providing the resources and environment in which this research was carried out.
+
+I also acknowledge The Cancer Genome Atlas consortium, the UCSC Xena team and the developers of the ESTIMATE algorithm, whose openly available data and tools made this study possible.
+
+My debt of gratitude extends to my parents, teachers and friends, whose continual encouragement and support have been a source of strength throughout my academic journey and especially during this thesis work.
+
+\vspace{2cm}
+\noindent\textbf{\authorname}\\
+IIT Kharagpur\\
+Date: \submissiondate
+
+\chapter*{LIST OF ABBREVIATIONS}
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+\begin{itemize}[itemsep=2pt]
+\item \textbf{ANOVA}: Analysis of Variance
+\item \textbf{CAF}: Cancer-Associated Fibroblast
+\item \textbf{CSV}: Comma-Separated Values
+\item \textbf{ECM}: Extracellular Matrix
+\item \textbf{EMT}: Epithelial--Mesenchymal Transition
+\item \textbf{E/M}: Epithelial/Mesenchymal (hybrid state)
+\item \textbf{ESTIMATE}: Estimation of STromal and Immune cells in MAlignant Tumours using Expression data
+\item \textbf{HGSOC}: High-Grade Serous Ovarian Carcinoma
+\item \textbf{KW}: Kruskal--Wallis test
+\item \textbf{MET}: Mesenchymal--Epithelial Transition
+\item \textbf{MSigDB}: Molecular Signatures Database
+\item \textbf{OLS}: Ordinary Least Squares
+\item \textbf{OV}: Ovarian Serous Cystadenocarcinoma (TCGA cohort code)
+\item \textbf{RNA-Seq}: RNA Sequencing
+\item \textbf{ssGSEA}: single-sample Gene Set Enrichment Analysis
+\item \textbf{TCGA}: The Cancer Genome Atlas
+\item \textbf{TF}: Transcription Factor
+\item \textbf{TME}: Tumor Microenvironment
+\item \textbf{UCSC}: University of California, Santa Cruz
+\end{itemize}
+
+\chapter*{ABSTRACT}
+\begingroup\setstretch{1.05}
+\addcontentsline{toc}{chapter}{Abstract}
+Epithelial--mesenchymal transition (EMT) is a cellular programme through which carcinoma cells lose epithelial adhesion and gain migratory, mesenchymal traits, and it is widely studied as a driver of metastasis and therapy resistance in ovarian cancer. EMT is usually quantified in patient tumors by scoring published gene signatures on bulk transcriptomes. However, a bulk sample is a mixture of cancer cells and non-malignant stromal and immune cells, and many mesenchymal genes are expressed natively by fibroblasts. A high bulk EMT score can therefore reflect either genuine EMT in tumor cells or simply a large stromal fraction.
+
+This thesis examines that ambiguity in The Cancer Genome Atlas ovarian serous cystadenocarcinoma cohort (TCGA-OV). Three EMT signatures were scored, a canonical 16-gene marker panel, the 315-gene generic tumor EMT signature of Tan et al., and the 200-gene MSigDB Hallmark EMT set, in 465 primary tumors profiled by Affymetrix microarray and 261 primary tumors profiled by RNA-Seq, and paired with ESTIMATE stromal, immune and tumor-purity estimates. All three scores correlated strongly with stromal content on both platforms (Pearson $r = 0.51$--$0.86$), with an identical ranking: Hallmark $>$ Tan $>$ canonical. In purity-adjusted regression the association persisted for every signature (partial $r = 0.50$--$0.86$, $p < 10^{-16}$), and stromal score plus purity explained 38\%, 57\% and 83\% of the variance of the canonical, Tan and Hallmark scores respectively on RNA-Seq.
+
+The 261 RNA-Seq tumors were then classified into epithelial, hybrid E/M, mesenchymal and low-EMT states using the decoupled epithelial and mesenchymal arms of the Tan signature, and the states were validated against microenvironment scores, canonical markers and unsupervised clustering. A diagnostic decomposition showed that the Tan mesenchymal arm is almost collinear with stromal score ($r = 0.92$), whereas the epithelial arm is independent of tumor purity ($r = 0.02$). The study concludes that bulk EMT scores in ovarian cancer are dominated by stromal signal, that the Hallmark set behaves largely as a stromal marker, and that the epithelial axis is the most reliable tumor-intrinsic component. Tan's bidirectional signature is the most suitable of the three for state classification, provided its mesenchymal arm is corrected for stromal content.
+
+\vspace{0.8cm}
+\noindent\textbf{Keywords}: Ovarian Cancer, TCGA, Epithelial--Mesenchymal Transition, Tumor Microenvironment, ESTIMATE, Tumor Purity, Gene Signatures, Bioinformatics
+\endgroup
+
+\tableofcontents
+\listoffigures
+\addcontentsline{toc}{chapter}{List of Figures}
+\listoftables
+\addcontentsline{toc}{chapter}{List of Tables}
+
+\clearpage
+\pagenumbering{arabic}
+
+\chapter{Introduction and Literature Review}
+
+\section{Ovarian Cancer as a Clinical Problem}
+Ovarian cancer is the most lethal gynaecological malignancy. Most patients are diagnosed at an advanced stage, after the disease has already spread across the peritoneal cavity, and although the majority respond initially to surgery and platinum-based chemotherapy, most relapse with resistant disease \cite{bowtell2015}. The dominant histological subtype, high-grade serous ovarian carcinoma (HGSOC), accounts for most deaths and is the subtype represented in the TCGA ovarian cohort \cite{tcga2011}.
+
+\subsection{Mode of Spread}
+Unlike many carcinomas, ovarian cancer spreads mainly by transcoelomic dissemination rather than through the bloodstream. Tumor cells detach from the primary site, survive in peritoneal fluid as single cells or multicellular spheroids, and attach to the mesothelial lining of the omentum and peritoneum, where they invade and form new lesions \cite{lengyel2010}. Each of these steps requires changes in cell--cell adhesion, survival without anchorage and invasive capacity, which are the properties governed by epithelial--mesenchymal plasticity.
+
+\subsection{Molecular Heterogeneity}
+The TCGA analysis of HGSOC found near-universal \textit{TP53} mutation, widespread copy-number alteration and four transcriptional subtypes, labelled immunoreactive, differentiated, proliferative and mesenchymal \cite{tcga2011}. An earlier study by Tothill et al. had already described a poor-prognosis subtype marked by high stromal and mesenchymal gene expression \cite{tothill2008}. Verhaak et al. later showed that the mesenchymal subtype carried the worst prognosis \cite{verhaak2013}. The existence of a ``mesenchymal'' subtype raises the central question of this thesis: is that label describing the cancer cells, or the tissue surrounding them?
+
+\section{Epithelial--Mesenchymal Transition}
+EMT is a developmental programme in which polarised epithelial cells, held together by adherens junctions, tight junctions and desmosomes, lose these attachments, reorganise their cytoskeleton and acquire a motile mesenchymal phenotype \cite{kalluri2009}. The process is driven by EMT transcription factors such as SNAI1, SNAI2, ZEB1, ZEB2 and TWIST1, and is triggered by signals including TGF-$\beta$, Wnt, Notch and hypoxia \cite{nieto2016}. Its reverse, mesenchymal--epithelial transition (MET), is thought to allow disseminated cells to re-establish epithelial growth at distant sites \cite{lambert2017}.
+
+\subsection{EMT as a Spectrum}
+Current models treat EMT as a continuum rather than a binary switch. Cells can occupy hybrid epithelial/mesenchymal (E/M) states in which adhesion molecules such as E-cadherin are retained while mesenchymal genes are switched on \cite{jolly2015}. Hybrid cells are proposed to be especially metastatic because they can migrate collectively while keeping enough adhesion to survive in clusters, a property directly relevant to ovarian spheroids. Lineage-tracing work in mouse tumors has identified several distinct transition states along this spectrum, each with different metastatic potential \cite{pastushenko2018}.
+
+\subsection{Measuring EMT in Patient Tumors}
+In large cohorts such as TCGA, EMT cannot be observed directly and is instead inferred from gene expression. A gene signature, a curated list of epithelial and mesenchymal genes, is scored for each sample to produce a single EMT score. Several signatures exist, derived from different experimental systems: small marker panels built from classic EMT genes \cite{gibbons2018}, large data-driven signatures trained on cancer cell lines and tumors \cite{tan2014}, and consensus gene sets such as the MSigDB Hallmark collection \cite{liberzon2015}. These signatures do not share most of their genes, and there is no guarantee that they measure the same biological quantity.
+
+\section{The Bulk Transcriptome Problem}
+Most cohort-scale expression data, including TCGA, come from bulk tissue: a piece of tumor is homogenised and the RNA of every cell in it is measured together. The resulting profile is a weighted average over cancer cells, cancer-associated fibroblasts (CAFs), endothelial cells and infiltrating immune cells. This matters for EMT in particular, because many canonical mesenchymal genes (\textit{VIM}, \textit{FN1}, \textit{ACTA2}, \textit{SPARC}, the collagens and matrix metalloproteinases) are expressed at high levels by fibroblasts in their normal state.
+
+\subsection{Evidence that Stroma Drives Mesenchymal Signals}
+This concern is backed by direct evidence. In colorectal cancer, Isella et al. used patient-derived xenografts, where human tumor RNA can be separated from mouse stromal RNA, to show that the genes defining the poor-prognosis ``mesenchymal'' subtype were expressed by the stroma, not by the cancer cells \cite{isella2015}. Calon et al. reached the same conclusion independently by sorting the cell populations of colorectal tumors \cite{calon2015}. Single-cell studies of head and neck cancer have shown that a partial-EMT programme does exist inside malignant cells, but it is distinct from, and much weaker than, the fibroblast signal that dominates bulk profiles \cite{puram2017}.
+
+\subsection{Computational Deconvolution}
+Because most cohorts lack such experimental separation, computational methods estimate the cellular composition of each bulk sample. ESTIMATE scores two signatures of 141 genes each to produce a stromal score and an immune score, and converts their sum into an estimate of tumor purity, the fraction of the sample made of cancer cells \cite{yoshihara2013}. A pan-cancer analysis by Aran et al. showed that tumor purity varies widely in TCGA and confounds correlations between gene expression and clinical variables if it is not accounted for \cite{aran2015}.
+
+\section{Research Gap}
+The literature establishes two facts that sit uneasily together. First, EMT is a genuine and clinically important property of ovarian cancer cells. Second, bulk EMT scores are vulnerable to contamination by stroma, and in colorectal cancer the ``mesenchymal'' signal was shown to be largely stromal. What is missing for ovarian cancer is a direct, side-by-side assessment of how much of each widely used EMT signature is explained by stromal content, whether any association survives adjustment for tumor purity, and whether EMT states inferred from bulk data reflect tumor-cell biology or tissue composition. Choosing an EMT signature is usually treated as a matter of convenience; this thesis treats it as a measurement question with a testable answer.
+
+\section{Objectives}
+The work was carried out as two sequential tasks.
+
+\textbf{Task 1} (association):
+\begin{enumerate}[itemsep=1pt]
+\item To compute EMT scores for TCGA-OV primary tumors using three published signatures.
+\item To pair each sample with its ESTIMATE stromal score and quantify the EMT--stroma correlation for each signature.
+\item To test whether the association is reproducible across microarray and RNA-Seq platforms.
+\end{enumerate}
+
+\textbf{Task 2} (attribution):
+\begin{enumerate}[itemsep=1pt,resume]
+\item To construct the joint correlation structure of tumor purity, stromal, immune and EMT scores.
+\item To test whether EMT remains associated with stromal score after adjusting for tumor purity, using multiple linear regression and partial correlation.
+\item To compare the three signatures and determine which is most suitable for classifying tumor-cell EMT states.
+\item To classify tumors into epithelial, hybrid E/M and mesenchymal states with an interpretable two-axis method, and to validate those states against microenvironment scores, marker genes and unsupervised clustering.
+\end{enumerate}
+
+\section{Thesis Organization}
+Chapter~\ref{ch:theory} introduces the biological and statistical background: gene expression measurement, EMT signatures, the ESTIMATE model and the statistical methods used. Chapter~\ref{ch:exp} describes data acquisition, cohort construction and the analysis pipeline. Chapter~\ref{ch:results} presents and discusses the results of both tasks. Chapter~\ref{ch:conc} summarises the conclusions, the limitations of the study and directions for future work.
+
+\chapter{Theoretical Study}\label{ch:theory}
+
+\section{Gene Expression and Its Measurement}
+\subsection{The Central Dogma}
+Genetic information flows from DNA to RNA to protein. A gene is transcribed into precursor RNA, introns are removed by splicing, and the mature messenger RNA is translated into protein. The amount of mRNA for a gene is therefore a proxy for how active that gene is in a cell. Transcriptomics measures this quantity for thousands of genes at once.
+
+\subsection{Microarrays and RNA-Sequencing}
+This thesis uses two technologies. A microarray, such as the Affymetrix HT\_HG-U133A used for the early TCGA-OV samples, measures expression by hybridising labelled RNA to fixed probes and reading fluorescence intensity; it only measures genes for which probes exist. RNA-Seq sequences the RNA directly and counts reads mapped to each gene, giving wider coverage and dynamic range. The UCSC Xena RNA-Seq matrix used here (\texttt{HiSeqV2}) is RSEM-normalised and $\log_2(x+1)$-transformed. Because the two platforms have different scales, all analyses were run separately on each, and only the conclusions were compared.
+
+\subsection{Gene-Wise Standardisation}
+Different genes are expressed at very different absolute levels, so averaging raw values would let a few highly expressed genes dominate a signature score. Each gene was therefore standardised across samples:
+\begin{equation}
+z_{g,s} = \frac{x_{g,s} - \operatorname{median}_s(x_{g})}{\operatorname{sd}_s(x_{g})}
+\end{equation}
+where $x_{g,s}$ is the expression of gene $g$ in sample $s$. Centring on the median rather than the mean makes the score less sensitive to a few extreme samples. After standardisation, a value of $+1$ means the gene is one standard deviation above its typical level in that cohort.
+
+\section{EMT Gene Signatures}
+\subsection{Scoring a Signature}
+For a bidirectional signature with epithelial genes $E$ and mesenchymal genes $M$, the EMT score of sample $s$ is
+\begin{equation}
+\text{EMT}_s = \frac{1}{|M|}\sum_{g\in M} z_{g,s} \;-\; \frac{1}{|E|}\sum_{g\in E} z_{g,s}
+\end{equation}
+so that the score rises both when mesenchymal genes go up and when epithelial genes go down. For a unidirectional signature that contains only pro-EMT genes, the score is simply the mean $z$ of those genes. This mean-$z$ approach is simpler than rank-based methods such as ssGSEA \cite{subramanian2005}, but it is transparent and gives comparable rankings for signatures of this size.
+
+\subsection{The Three Signatures Used}
+\begin{itemize}
+\item \textbf{Canonical 16-gene panel.} A compact panel of classic EMT markers used in the pan-cancer TCGA survey of Gibbons and Creighton \cite{gibbons2018,creighton2009}: three epithelial genes (\textit{CDH1}, \textit{DSP}, \textit{OCLN}) and thirteen mesenchymal genes (\textit{VIM}, \textit{CDH2}, \textit{FOXC2}, \textit{SNAI1}, \textit{SNAI2}, \textit{TWIST1}, \textit{FN1}, \textit{ITGB6}, \textit{MMP2}, \textit{MMP3}, \textit{MMP9}, \textit{SOX10}, \textit{GSC}). It is bidirectional but heavily weighted toward the mesenchymal side.
+\item \textbf{Tan generic tumor EMT signature.} A 315-gene signature derived by Tan et al. from cell lines and tumors across many cancer types, split into an epithelial arm (144 genes after mapping) and a mesenchymal arm (170 genes) \cite{tan2014}. Because the two arms are separate, they can be scored independently, which is what allows the two-axis state classification used in this thesis.
+\item \textbf{MSigDB Hallmark EMT.} A 200-gene set built by consensus from many overlapping EMT gene sets \cite{liberzon2015}. It has no epithelial arm, and many of its genes are extracellular-matrix structural components (\textit{COL1A1}, \textit{COL1A2}, \textit{COL3A1}, \textit{LUM}, \textit{VCAN}, \textit{BGN}, \textit{SPARC}).
+\end{itemize}
+
+\section{Estimating Tissue Composition with ESTIMATE}
+ESTIMATE scores a 141-gene stromal signature and a 141-gene immune signature with ssGSEA to give a stromal score and an immune score for each sample \cite{yoshihara2013}. Their sum is the ESTIMATE score, and tumor purity is obtained from it by an empirically fitted function:
+\begin{equation}
+\text{Purity} = \cos\!\left(0.6049872018 + 0.0001467884 \times \text{ESTIMATE score}\right)
+\label{eq:purity}
+\end{equation}
+Two properties of Equation~\ref{eq:purity} matter for the analysis in this thesis. First, purity is not an independent measurement: it is a deterministic, monotone-decreasing function of stromal score plus immune score. Second, as a consequence, holding purity fixed is approximately the same as holding the \emph{total} non-tumor signal fixed; any remaining variation in stromal score at fixed purity is offset by opposite variation in immune score. This point is essential for interpreting the purity-adjusted regression correctly (Section~\ref{sec:disc-key}).
+
+\section{Statistical Methods}
+\subsection{Correlation}
+The Pearson coefficient $r$ measures linear association between two variables on a scale from $-1$ to $+1$. The Spearman coefficient $\rho$ is Pearson's $r$ computed on ranks; it measures monotone association and is robust to outliers. Both were reported with two-sided $p$-values.
+
+\subsection{Multiple Linear Regression}
+To separate the effect of stroma from that of purity, the model
+\begin{equation}
+\text{EMT}_i = \beta_0 + \beta_1\,\text{Stroma}_i + \beta_2\,\text{Purity}_i + \epsilon_i
+\label{eq:model}
+\end{equation}
+was fitted by ordinary least squares. $\beta_1$ is the expected change in EMT score per unit of stromal score when purity is held constant. Its significance was tested with a $t$-statistic $t = \hat\beta_1/\mathrm{SE}(\hat\beta_1)$ on $n-3$ degrees of freedom. The coefficient of determination $R^2$ is the fraction of variance in the EMT score explained jointly by stroma and purity; $1-R^2$ is the fraction left unexplained by tissue composition.
+
+\subsection{Partial Correlation}
+The partial correlation of EMT with stroma controlling for purity is the correlation between the parts of each variable not linearly predictable from purity:
+\begin{equation}
+r_{\text{EMT},\text{S}\mid\text{P}} = \frac{r_{\text{EMT},\text{S}} - r_{\text{EMT},\text{P}}\, r_{\text{S},\text{P}}}{\sqrt{\left(1-r_{\text{EMT},\text{P}}^2\right)\left(1-r_{\text{S},\text{P}}^2\right)}}
+\end{equation}
+It has the same sign and significance as $\beta_1$ in Equation~\ref{eq:model} but is on the familiar $-1$ to $+1$ scale, which makes signatures with different units directly comparable.
+
+\subsection{Comparing Groups}
+Differences between EMT states were tested with one-way analysis of variance (ANOVA), which compares group means using the $F$-statistic, and with the Kruskal--Wallis test, its rank-based counterpart that does not assume normal distributions. Tests were run across all four states and, for marker genes, across the three core states (epithelial, hybrid, mesenchymal).
+
+\subsection{Unsupervised Clustering}
+Two clustering methods were used to check whether the data themselves support the proposed states. $k$-means partitions samples into $k$ groups by minimising the within-group sum of squared distances to group centroids. Agglomerative hierarchical clustering with Ward linkage merges samples step by step, at each step joining the pair of clusters that least increases total within-cluster variance, and the resulting tree is cut into $k$ groups. Both were applied with $k=3$ to the standardised two-dimensional space of epithelial and mesenchymal scores.
+
+\section{Tools and Libraries}
+All analysis was implemented in Python 3. \texttt{pandas} and \texttt{NumPy} were used for data handling and linear algebra, \texttt{SciPy} for statistical tests, $k$-means (\texttt{kmeans2}) and hierarchical clustering, and \texttt{Matplotlib} for figures. Data were retrieved programmatically from the UCSC Xena hub API using Python's standard \texttt{urllib} library, so the pipeline has no dependencies beyond the scientific Python stack.
+
+\chapter{Experimental Study}\label{ch:exp}
+
+\section{Data Acquisition}
+\subsection{Data Sources}
+Expression data were obtained from UCSC Xena \cite{goldman2020}, which hosts processed TCGA matrices. Two TCGA-OV datasets were used: the Affymetrix HT\_HG-U133A microarray matrix (\texttt{TCGA.OV.sampleMap/HT\_HG-U133A}, 593 samples) and the Illumina HiSeq RNA-Seq matrix (\texttt{TCGA.OV.sampleMap/HiSeqV2}). Stromal and immune scores were taken from the official ESTIMATE disease-specific tables for ovarian serous cystadenocarcinoma, one for each platform \cite{yoshihara2013}. Only the genes required by the three signatures and the marker panel were downloaded, which kept the working matrices small.
+
+\subsection{Rationale for Two Platforms}
+TCGA-OV was among the earliest TCGA cohorts and was profiled mainly by microarray; only around three hundred cases were later sequenced. The microarray cohort satisfies the target of roughly 500 samples for Task 1, while the RNA-Seq cohort is the modern, higher-quality measurement and was specified for Task 2. Running both allowed every key result to be checked for platform dependence.
+
+\subsection{Cohort Construction}
+TCGA sample barcodes encode the sample type in their fourth field; the code \texttt{01} denotes a primary solid tumor. Only \texttt{-01} samples were kept, duplicates were removed, and each platform's expression matrix was intersected with its ESTIMATE table. Table~\ref{tab:cohort} summarises the final cohorts.
+
+\begin{table}[H]
+\centering
+\caption{Final analysis cohorts.}
+\label{tab:cohort}
+\begin{tabularx}{\textwidth}{l Y Y c}
+\toprule
+\textbf{Platform} & \textbf{Expression dataset} & \textbf{ESTIMATE table} & \textbf{Matched $n$} \\
+\midrule
+Affymetrix microarray & \texttt{HT\_HG-U133A} & Ovarian, Affymetrix & 465 \\
+Illumina RNA-Seq & \texttt{HiSeqV2} & Ovarian, RNAseqV2 & 261 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Signature Gene Coverage}
+Not every signature gene is measured on every platform. Table~\ref{tab:coverage} lists the number of genes actually used. The canonical panel lost one gene (\textit{GSC}) on the microarray, and the older array covered noticeably fewer Tan and Hallmark genes than RNA-Seq.
+
+\begin{table}[H]
+\centering
+\caption{Signature genes available on each platform (epithelial / mesenchymal or pro-EMT).}
+\label{tab:coverage}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Signature} & \textbf{Published size} & \textbf{Affymetrix} & \textbf{RNA-Seq} \\
+\midrule
+Canonical 16-gene & 16 & 3 / 12 & 3 / 13 \\
+Tan tumor EMT & 315 & 127 / 157 & 144 / 170 \\
+MSigDB Hallmark EMT & 200 & 0 / 186 & 0 / 194 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Analysis Pipeline}
+Figure~\ref{fig:pipeline} shows the overall workflow. Task 1 ends with the correlation of each EMT score against stromal score. Task 2 builds on the same scores, adds immune score and purity, and proceeds through adjustment, comparison, classification and validation.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.45cm and 0.5cm,
+  box/.style={draw, rounded corners=2pt, align=center, font=\small, minimum width=4.6cm, minimum height=0.85cm, fill=gray!8},
+  data/.style={box, fill=blue!7},
+  task1/.style={box, fill=orange!10},
+  task2/.style={box, fill=green!8},
+  arr/.style={-{Stealth[length=2.2mm]}, thick}]
+\node[data] (xena) {UCSC Xena: TCGA-OV\\expression (array + RNA-Seq)};
+\node[data, right=0.7cm of xena] (est) {ESTIMATE tables:\\stromal and immune scores};
+\node[box, below=0.6cm of $(xena)!0.5!(est)$] (filter) {Keep primary tumors (\texttt{-01}),\\match samples ($n=465$, $n=261$)};
+\node[box, below=of filter] (z) {Gene-wise $z$-score,\\score three EMT signatures};
+\node[task1, below=of z] (t1) {\textbf{Task 1}: EMT vs stromal score\\Pearson / Spearman, both platforms};
+\node[task2, below=of t1] (dec) {Purity from Eq.~(\ref{eq:purity});\\correlation matrix and heatmap};
+\node[task2, below=of dec] (reg) {Purity-adjusted regression,\\$\beta_1$, partial $r$, $p$, $R^2$};
+\node[task2, below=of reg] (cmp) {Compare three signatures};
+\node[task2, below=of cmp] (cls) {Tan epithelial vs mesenchymal axes:\\quadrant classification};
+\node[task2, below=of cls] (val) {Validation: microenvironment, markers,\\$k$-means and Ward clustering};
+\draw[arr] (xena) -- (filter);
+\draw[arr] (est) -- (filter);
+\draw[arr] (filter) -- (z);
+\draw[arr] (z) -- (t1);
+\draw[arr] (t1) -- (dec);
+\draw[arr] (dec) -- (reg);
+\draw[arr] (reg) -- (cmp);
+\draw[arr] (cmp) -- (cls);
+\draw[arr] (cls) -- (val);
+\end{tikzpicture}
+\caption{Flowchart of the analysis pipeline. Blue: data sources; orange: Task 1; green: Task 2.}
+\label{fig:pipeline}
+\end{figure}
+
+\section{Task 1: EMT--Stroma Association}
+For each platform, the three EMT scores were computed as described in Chapter~\ref{ch:theory} and correlated with the ESTIMATE stromal score using both Pearson and Spearman coefficients. A scatter plot with a least-squares line was produced for every signature and platform.
+
+\section{Task 2: Attribution of the EMT Signal}
+\subsection{Deconvolution and Correlation Structure}
+Tumor purity was computed for every sample from its ESTIMATE score using Equation~\ref{eq:purity} and clipped to $[0,1]$. The Pearson correlation matrix of purity, stromal score, immune score and the three EMT scores was computed and drawn as an annotated heatmap.
+
+\subsection{Purity-Adjusted Regression}
+For each signature, Equation~\ref{eq:model} was fitted by least squares. The reported quantities are the bivariate correlation and its $p$-value, $\hat\beta_1$ and $\hat\beta_2$, the partial correlation of EMT with stroma given purity, the $t$-test $p$-value of $\hat\beta_1$, and the model $R^2$.
+
+\subsection{EMT State Classification}
+Following the supervisor's recommendation to begin with a simple, interpretable method rather than t-SNE, each tumor was placed in a two-dimensional space whose axes are the Tan epithelial score (mean $z$ of the epithelial arm) and the Tan mesenchymal score (mean $z$ of the mesenchymal arm). The cohort medians of each axis were used as thresholds, giving four quadrants:
+\begin{itemize}[itemsep=1pt]
+\item \textbf{Epithelial}: epithelial $\ge$ median and mesenchymal $<$ median.
+\item \textbf{Mesenchymal}: epithelial $<$ median and mesenchymal $\ge$ median.
+\item \textbf{Hybrid E/M}: both $\ge$ median.
+\item \textbf{Low EMT / indeterminate}: both $<$ median.
+\end{itemize}
+The Tan signature was chosen for this step because it is the only one of the three with substantial, separately scorable epithelial and mesenchymal arms.
+
+\subsection{Validation}
+The states were compared on stromal score, immune score and purity (ANOVA and Kruskal--Wallis across four states), and on the standardised expression of four epithelial markers (\textit{CDH1}, \textit{EPCAM}, \textit{DSP}, \textit{OCLN}) and five mesenchymal markers (\textit{VIM}, \textit{CDH2}, \textit{FN1}, \textit{ACTA2}, \textit{ZEB1}). As a secondary check, $k$-means ($k=3$, fixed random seed) and Ward hierarchical clustering ($k=3$) were run on the standardised epithelial and mesenchymal scores and cross-tabulated against the quadrant states. All results were assembled into five-panel composite figures (Figures~\ref{fig:fig2-affy} and \ref{fig:fig2-rnaseq}).
+
+\section{Implementation and Reproducibility}
+The work is implemented as four scripts:
+\begin{itemize}[itemsep=1pt]
+\item \texttt{analyze\_tcga\_ov\_emt.py}: downloads data from Xena, builds the cohorts, scores the signatures and produces all Task 1 tables and plots for both platforms.
+\item \texttt{validate\_tcga\_ov\_analysis.py}: re-checks Task 1 outputs (sample counts, gene coverage, correlation values).
+\item \texttt{task2\_purity\_adjusted\_emt.py}: runs every Task 2 step for both platforms and writes the correlation matrices, regression tables, state assignments, validation statistics and figures.
+\item \texttt{validate\_task2\_analysis.py}: asserts that key Task 2 numbers match their expected values to within $10^{-5}$.
+\end{itemize}
+All outputs reported in Chapter~\ref{ch:results} were regenerated from these scripts and match the saved result files exactly.
+
+\chapter{Results and Discussions}\label{ch:results}
+
+\section{Task 1: EMT Scores Track Stromal Content}
+Table~\ref{tab:task1} gives the correlation of each EMT score with stromal score on both platforms, and Figure~\ref{fig:task1} shows the RNA-Seq scatter plots.
+
+\begin{table}[H]
+\centering
+\caption{Correlation of EMT scores with ESTIMATE stromal score in TCGA-OV primary tumors.}
+\label{tab:task1}
+\resizebox{\textwidth}{!}{\begin{tabular}{llcccc}
+\toprule
+\textbf{Platform} & \textbf{Signature} & \textbf{Pearson $r$} & \textbf{$p$} & \textbf{Spearman $\rho$} & \textbf{$p$} \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{Affymetrix\\$n=465$}} & Canonical 16 & 0.512 & $2.2\times10^{-32}$ & 0.540 & $1.6\times10^{-36}$ \\
+ & Tan & 0.773 & $1.8\times10^{-93}$ & 0.772 & $4.3\times10^{-93}$ \\
+ & Hallmark & 0.848 & $4.9\times10^{-130}$ & 0.826 & $2.7\times10^{-117}$ \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{RNA-Seq\\$n=261$}} & Canonical 16 & 0.585 & $2.4\times10^{-25}$ & 0.639 & $2.6\times10^{-31}$ \\
+ & Tan & 0.714 & $6.5\times10^{-42}$ & 0.750 & $2.3\times10^{-48}$ \\
+ & Hallmark & 0.858 & $7.1\times10^{-77}$ & 0.844 & $4.8\times10^{-72}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{figures/rnaseq_emt_creighton_16_vs_stroma.png}\caption{Canonical 16-gene}\end{subfigure}
+\begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{figures/rnaseq_emt_tan_315_vs_stroma.png}\caption{Tan tumor EMT}\end{subfigure}\\[4pt]
+\begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{figures/rnaseq_emt_hallmark_200_vs_stroma.png}\caption{MSigDB Hallmark EMT}\end{subfigure}
+\caption{EMT score versus ESTIMATE stromal score, TCGA-OV RNA-Seq ($n=261$).}
+\label{fig:task1}
+\end{figure}
+
+\subsection{Discussion}
+Three observations follow. First, all nine correlations are strong and positive, so samples with more mesenchymal expression consistently contain more stroma. Second, the ranking Hallmark $>$ Tan $>$ canonical holds on both platforms and for both Pearson and Spearman coefficients. Third, the coefficients are close across platforms (for example 0.848 and 0.858 for Hallmark), so the association is not an artefact of one measurement technology. Task 1 establishes the association but cannot say what causes it: the same pattern would arise if tumor cells undergoing EMT recruited stroma, or if the EMT score were simply measuring fibroblast RNA. Task 2 addresses this.
+
+\section{Task 2, Step 1: Correlation Structure of the Microenvironment}
+Across the 261 RNA-Seq tumors, purity averaged 0.862 (median 0.869, range 0.475--0.998). Stromal score averaged $-566$ (range $-2221$ to $1309$) and immune score $-165$ (range $-2210$ to $2154$). The microarray cohort had lower and more variable estimated purity (mean 0.776, range 0.36--0.99). Table~\ref{tab:corr} and Figure~\ref{fig:heatmap} give the correlation structure.
+
+\begin{table}[H]
+\centering
+\caption{Pearson correlation matrix, TCGA-OV RNA-Seq ($n=261$). All coefficients have $p<0.001$.}
+\label{tab:corr}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+ & \textbf{Purity} & \textbf{Stroma} & \textbf{Immune} & \textbf{Canon.} & \textbf{Tan} & \textbf{Hallm.} \\
+\midrule
+Purity & 1.000 & $-0.859$ & $-0.902$ & $-0.406$ & $-0.490$ & $-0.580$ \\
+Stroma & $-0.859$ & 1.000 & 0.635 & 0.585 & 0.714 & 0.858 \\
+Immune & $-0.902$ & 0.635 & 1.000 & 0.229 & 0.235 & 0.312 \\
+Canonical 16 & $-0.406$ & 0.585 & 0.229 & 1.000 & 0.761 & 0.603 \\
+Tan & $-0.490$ & 0.714 & 0.235 & 0.761 & 1.000 & 0.684 \\
+Hallmark & $-0.580$ & 0.858 & 0.312 & 0.603 & 0.684 & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{figures/task2_deconvolution_correlation_heatmap.png}\caption{RNA-Seq ($n=261$)}\end{subfigure}
+\begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{figures/task2_deconvolution_correlation_heatmap_affymetrix.png}\caption{Affymetrix ($n=465$)}\end{subfigure}
+\caption{Correlation heatmaps of tumor purity, microenvironment scores and EMT scores.}
+\label{fig:heatmap}
+\end{figure}
+
+\subsection{Discussion}
+Purity is strongly negatively correlated with both stromal ($r=-0.859$) and immune ($r=-0.902$) scores. This is expected by construction, since purity is computed from their sum. The more informative pattern is in the EMT rows: every EMT score correlates far more strongly with stromal score ($r=0.59$--$0.86$) than with immune score ($r=0.23$--$0.31$). The EMT signal is therefore linked specifically to the fibroblastic, matrix-producing compartment, not to non-tumor content in general. The microarray cohort shows the same structure (stroma--Hallmark $r=0.848$, immune--Hallmark $r=0.374$).
+
+\section{Task 2, Step 2: Purity-Adjusted Analysis}
+Table~\ref{tab:reg} compares the original and purity-adjusted associations on RNA-Seq, and Table~\ref{tab:reg-affy} repeats the analysis on the microarray cohort. Figure~\ref{fig:reg} summarises the RNA-Seq results.
+
+\begin{table}[H]
+\centering
+\caption[Original versus purity-adjusted EMT--stroma association, RNA-Seq]{Original versus purity-adjusted EMT--stroma association, RNA-Seq ($n=261$). Model: $\text{EMT} = \beta_0 + \beta_1\,\text{Stroma} + \beta_2\,\text{Purity} + \epsilon$.}
+\label{tab:reg}
+\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Signature} & \textbf{$r$} & \textbf{$p$ ($r$)} & \textbf{$\beta_1$} & \textbf{$\beta_2$} & \textbf{Partial $r$} & \textbf{$p$ ($\beta_1$)} & \textbf{$R^2$} & \textbf{$1-R^2$} \\
+\midrule
+Canonical 16 & 0.585 & $2.4\!\times\!10^{-25}$ & $1.36\!\times\!10^{-3}$ & 3.785 & 0.504 & $3.5\!\times\!10^{-18}$ & 0.377 & 0.623 \\
+Tan & 0.714 & $6.5\!\times\!10^{-42}$ & $1.32\!\times\!10^{-3}$ & 3.795 & 0.656 & $2.4\!\times\!10^{-33}$ & 0.567 & 0.433 \\
+Hallmark & 0.858 & $7.1\!\times\!10^{-77}$ & $0.96\!\times\!10^{-3}$ & 2.863 & 0.861 & $6.7\!\times\!10^{-78}$ & 0.829 & 0.171 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Purity-adjusted association, Affymetrix microarray ($n=465$).}
+\label{tab:reg-affy}
+\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Signature} & \textbf{$r$} & \textbf{$p$ ($r$)} & \textbf{$\beta_1$} & \textbf{$\beta_2$} & \textbf{Partial $r$} & \textbf{$p$ ($\beta_1$)} & \textbf{$R^2$} & \textbf{$1-R^2$} \\
+\midrule
+Canonical 16 & 0.512 & $2.2\!\times\!10^{-32}$ & $0.94\!\times\!10^{-3}$ & 2.067 & 0.375 & $5.9\!\times\!10^{-17}$ & 0.279 & 0.721 \\
+Tan & 0.773 & $1.8\!\times\!10^{-93}$ & $1.15\!\times\!10^{-3}$ & 2.493 & 0.650 & $5.2\!\times\!10^{-57}$ & 0.636 & 0.364 \\
+Hallmark & 0.848 & $4.9\!\times\!10^{-130}$ & $0.84\!\times\!10^{-3}$ & 1.959 & 0.781 & $2.4\!\times\!10^{-96}$ & 0.778 & 0.222 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/task2_step2_purity_adjusted_summary.png}
+\caption{Original correlation, purity-adjusted partial correlation and model $R^2$ for each EMT signature, RNA-Seq ($n=261$).}
+\label{fig:reg}
+\end{figure}
+
+\subsection{Answer to the Key Question}
+\textbf{Yes: EMT remains strongly associated with stromal score after accounting for tumor purity}, for all three signatures and on both platforms ($\beta_1>0$, $p<10^{-16}$ in every case). Adjustment reduced the association only modestly for the canonical (0.585 to 0.504) and Tan (0.714 to 0.656) scores, and not at all for Hallmark (0.858 to 0.861) on RNA-Seq. On the microarray, the reductions were larger (canonical 0.512 to 0.375; Hallmark 0.848 to 0.781), but the association remained highly significant.
+
+\subsection{Interpreting the Adjusted Association}\label{sec:disc-key}
+It is tempting to read the persistence of the association as evidence that tumor cells themselves undergo EMT. That reading is not supported, for a reason that follows from Equation~\ref{eq:purity}. Purity is a function of stromal score plus immune score, so comparing samples at the \emph{same} purity means comparing samples with the same total non-tumor signal but a different split between stroma and immune cells. A positive $\beta_1$ therefore says that, among samples with equal tumor content, those whose non-tumor fraction is more stromal and less immune have higher EMT scores. This is exactly what would be expected if the EMT score were measuring fibroblast RNA. The positive $\beta_2$ fits the same picture: at fixed stromal score, higher purity means fewer immune cells, and immune RNA dilutes the EMT signal. An alternative model with stromal and immune scores as covariates gave the same conclusion (stromal $t = 11.6$, $18.3$ and $33.0$ for canonical, Tan and Hallmark).
+
+The purity-adjusted analysis therefore confirms that the EMT signal is tied specifically to the stromal compartment. The quantity that bounds a tumor-intrinsic component is instead $1-R^2$: the fraction of EMT score variance not explained by tissue composition. This is 62\% for the canonical panel, 43\% for Tan and only 17\% for Hallmark on RNA-Seq (72\%, 36\% and 22\% on the microarray). Some of that residual is measurement noise, so these are upper bounds on the tumor-cell signal, not estimates of it.
+
+\section{Task 2, Step 3: Comparison of the Three Signatures}
+Table~\ref{tab:sigcmp} brings together the evidence for each signature against the questions posed in the task.
+
+\begin{table}[H]
+\centering
+\caption{Comparison of EMT signatures for classifying tumor-cell EMT states (RNA-Seq values).}
+\label{tab:sigcmp}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} Y Y Y}
+\toprule
+ & \textbf{Canonical 16-gene} & \textbf{Tan tumor EMT} & \textbf{Hallmark EMT} \\
+\midrule
+Genes used & 3 epi / 13 mes & 144 epi / 170 mes & 194 pro-EMT \\
+Direction & Bidirectional, but epithelial side rests on 3 genes & Bidirectional with two full arms & Mesenchymal only \\
+Stroma $R^2$ & 0.377 & 0.567 & 0.829 \\
+Unexplained variance & 62\% & 43\% & 17\% \\
+Separation of states & Single score; epithelial arm too small to form its own axis & Two independent axes allow epithelial, hybrid and mesenchymal states & Cannot detect epithelial loss or a hybrid state \\
+Main weakness & Four of 13 mesenchymal genes (\textit{FOXC2}, \textit{MMP3}, \textit{SOX10}, \textit{GSC}) barely expressed in OV; noisy & Mesenchymal arm closely tracks stroma (Sec.~\ref{sec:diag}) & Dominated by collagen and matrix genes made by fibroblasts \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Discussion}
+\textbf{Canonical 16-gene.} The panel does capture the epithelial--mesenchymal direction in principle, and it has the lowest stromal $R^2$. However, its epithelial side rests on just three genes, and four of its thirteen mesenchymal genes (\textit{FOXC2}, \textit{MMP3}, \textit{SOX10}, \textit{GSC}) fall in the bottom 5\% of expression among the genes measured here. Its larger unexplained variance therefore partly reflects noise rather than additional tumor signal, and it is too small to support a two-axis classification.
+
+\textbf{Tan tumor EMT.} This signature gives the best separation of EMT states, because it is the only one with two large, independently scorable arms. Its overall stromal association ($R^2=0.567$) is intermediate.
+
+\textbf{Hallmark EMT.} Its strong stromal association is substantially due to stromal genes. It has no epithelial component, 83\% of its variance is explained by stroma and purity, and its partial correlation with stroma did not decrease at all after purity adjustment. In bulk ovarian tumors it behaves essentially as a marker of fibroblast and matrix content.
+
+\textbf{Conclusion of Step 3.} The Tan signature is the most suitable of the three for classifying tumor-cell EMT states, with the caveat established in Section~\ref{sec:diag} that its mesenchymal arm must be interpreted together with stromal content.
+
+\section{Task 2, Step 4: Classification of EMT States}
+The cohort medians of the Tan epithelial and mesenchymal scores on RNA-Seq were $0.004$ and $-0.035$. Table~\ref{tab:states} gives the resulting state counts for both platforms.
+
+\begin{table}[H]
+\centering
+\caption{EMT state assignments from the Tan two-axis quadrant method.}
+\label{tab:states}
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccc}
+\toprule
+\textbf{Platform} & \textbf{Epithelial} & \textbf{Hybrid E/M} & \textbf{Mesenchymal} & \textbf{Low EMT} \\
+\midrule
+RNA-Seq ($n=261$) & 71 (27.2\%) & 60 (23.0\%) & 71 (27.2\%) & 59 (22.6\%) \\
+Affymetrix ($n=465$) & 118 (25.4\%) & 115 (24.7\%) & 118 (25.4\%) & 114 (24.5\%) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Because the thresholds are medians, each axis splits the cohort in half by construction, and the four quadrants are close to equal in size. Their sizes therefore say nothing about how common each state is biologically; this is a property of the method, not a finding. The two axes are only weakly anti-correlated ($r=-0.31$ on RNA-Seq, $-0.16$ on microarray), which is why a large hybrid quadrant appears.
+
+\subsection{Clustering-Based Check}
+Table~\ref{tab:conc} cross-tabulates the quadrant states against $k$-means and Ward hierarchical clusters on RNA-Seq.
+
+\begin{table}[H]
+\centering
+\caption{Concordance of quadrant states with unsupervised clusters ($k=3$), RNA-Seq ($n=261$).}
+\label{tab:conc}
+\begin{tabular}{l ccc c ccc}
+\toprule
+ & \multicolumn{3}{c}{\textbf{$k$-means}} & & \multicolumn{3}{c}{\textbf{Ward hierarchical}} \\
+\cmidrule{2-4}\cmidrule{6-8}
+\textbf{State} & K1 (114) & K2 (5) & K3 (142) & & H1 (5) & H2 (78) & H3 (178) \\
+\midrule
+Epithelial & 68 & 0 & 3 & & 0 & 63 & 8 \\
+Hybrid E/M & 0 & 0 & 60 & & 0 & 1 & 59 \\
+Mesenchymal & 0 & 5 & 66 & & 5 & 0 & 66 \\
+Low EMT & 46 & 0 & 13 & & 0 & 14 & 45 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both clustering methods agree with the quadrants on one division: epithelial tumors separate cleanly from hybrid and mesenchymal tumors (68 of 71 epithelial tumors fall in K1, and all 131 hybrid and mesenchymal tumors fall in K2 or K3). Neither method separates hybrid from mesenchymal tumors; both are merged in K3 and H3, and the small extra cluster (K2, H1) holds five mesenchymal tumors with extreme epithelial loss. Low-EMT tumors are split between the epithelial-like and mesenchymal-like clusters. The data therefore support a two-way epithelial versus non-epithelial split well, but provide no independent support for hybrid and mesenchymal as distinct groups. On the microarray cohort, concordance was weaker still: $k$-means grouped all 114 low-EMT tumors into a single cluster together with 18 epithelial and 36 mesenchymal tumors.
+
+\section{Task 2, Step 5: Validation of the EMT States}
+\subsection{Microenvironment}
+Table~\ref{tab:val-env} compares the states on purity, stromal and immune scores.
+
+\begin{table}[H]
+\centering
+\caption{Microenvironment scores by EMT state, RNA-Seq ($n=261$). Values are group means; tests across four states.}
+\label{tab:val-env}
+\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccccc}
+\toprule
+\textbf{Variable} & \textbf{Epi.} & \textbf{Hybrid} & \textbf{Mes.} & \textbf{Low} & \textbf{ANOVA $F$ ($p$)} & \textbf{KW $p$} \\
+\midrule
+Stromal score & $-1025$ & $-145$ & $-46$ & $-1068$ & 113.6 ($7.4\!\times\!10^{-47}$) & $1.4\!\times\!10^{-35}$ \\
+Tumor purity & 0.915 & 0.808 & 0.804 & 0.923 & 50.5 ($1.1\!\times\!10^{-25}$) & $5.0\!\times\!10^{-23}$ \\
+Immune score & $-442$ & $252$ & $147$ & $-633$ & 20.8 ($4.3\!\times\!10^{-12}$) & $6.6\!\times\!10^{-11}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+The states differ very strongly in composition. Epithelial and low-EMT tumors are high-purity, stroma-poor samples; hybrid and mesenchymal tumors contain roughly 900 to 1000 more units of stromal score and are about 11 percentage points less pure. About 40\% of hybrid and 42\% of mesenchymal tumors have purity below 0.80, compared with 4\% of epithelial tumors. The microarray cohort shows the same pattern with a larger gap (mean stromal score $-750$ epithelial versus $+471$ mesenchymal; purity 0.856 versus 0.689).
+
+\subsection{Marker Genes}
+Table~\ref{tab:val-mark} lists the mean standardised expression of nine canonical markers.
+
+\begin{table}[H]
+\centering
+\caption{Mean marker expression ($z$) by EMT state, RNA-Seq. ANOVA across the three core states and across all four states.}
+\label{tab:val-mark}
+\small
+\setlength{\tabcolsep}{5pt}
+\resizebox{\textwidth}{!}{\begin{tabular}{llccccccc}
+\toprule
+\textbf{Gene} & \textbf{Type} & \textbf{Epi.} & \textbf{Hybrid} & \textbf{Mes.} & \textbf{Low} & \textbf{$F_3$} & \textbf{$p_3$} & \textbf{$p_4$} \\
+\midrule
+\textit{CDH1} & Epi & 0.280 & 0.011 & $-0.463$ & $-0.083$ & 9.3 & $1.4\!\times\!10^{-4}$ & $1.2\!\times\!10^{-4}$ \\
+\textit{EPCAM} & Epi & 0.257 & $-0.128$ & $-0.547$ & 0.156 & 11.0 & $3.1\!\times\!10^{-5}$ & $3.2\!\times\!10^{-6}$ \\
+\textit{DSP} & Epi & 0.074 & 0.030 & $-0.353$ & $-0.097$ & 4.0 & 0.021 & 0.052 \\
+\textit{OCLN} & Epi & 0.426 & $-0.036$ & $-0.463$ & 0.065 & 15.4 & $6.0\!\times\!10^{-7}$ & $1.5\!\times\!10^{-6}$ \\
+\midrule
+\textit{VIM} & Mes & $-0.460$ & 0.287 & 0.629 & $-0.305$ & 30.7 & $2.4\!\times\!10^{-12}$ & $1.1\!\times\!10^{-12}$ \\
+\textit{CDH2} & Mes & $-0.486$ & $-0.439$ & $-0.022$ & 0.135 & 4.7 & 0.010 & $3.3\!\times\!10^{-4}$ \\
+\textit{FN1} & Mes & $-0.655$ & 0.738 & 0.691 & $-0.622$ & 79.3 & $4.8\!\times\!10^{-26}$ & $4.2\!\times\!10^{-34}$ \\
+\textit{ACTA2} & Mes & $-0.629$ & 0.804 & 0.744 & $-0.583$ & 83.8 & $4.0\!\times\!10^{-27}$ & $4.5\!\times\!10^{-36}$ \\
+\textit{ZEB1} & Mes & $-0.597$ & 0.522 & 0.785 & $-0.633$ & 61.3 & $1.9\!\times\!10^{-21}$ & $4.4\!\times\!10^{-30}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+The epithelial markers \textit{CDH1}, \textit{EPCAM} and \textit{OCLN} are highest in epithelial tumors and lowest in mesenchymal tumors, with hybrid tumors in between. \textit{DSP} follows the same direction but is only weakly significant, and not significant across four states ($p=0.052$). \textit{VIM} and \textit{ZEB1} rise from epithelial through hybrid to mesenchymal tumors. \textit{CDH2} (N-cadherin) is an exception: it is highest in the low-EMT group, not the mesenchymal group, and does not support the expected cadherin switch. This lack of canonical $CDH1 \to CDH2$ cadherin switching is a recognized hallmark of high-grade serous ovarian carcinomas, where malignant cells often co-express or retain distinct cadherin patterns rather than undergoing the classic single-cell cadherin switch observed in breast or prostate carcinoma.
+
+The two markers that separate the states most strongly, \textit{FN1} ($F=79$) and \textit{ACTA2} ($F=84$), are also the most stromal of the nine. \textit{ACTA2} encodes $\alpha$-smooth muscle actin, the standard marker of myofibroblasts and CAFs, and fibronectin is a major product of fibroblasts. Their high levels in hybrid and mesenchymal tumors are therefore consistent with stromal enrichment at least as much as with tumor-cell EMT. Likewise, part of the drop in epithelial markers in these states can be explained by dilution, since a less pure sample contains proportionally less epithelial RNA.
+
+\subsection{Figure 2: Identification and Validation of EMT States}
+The composite deliverable requested in the task was evaluated across both platforms: the primary $\sim$500-sample discovery cohort (Affymetrix microarray, $n=465$, Figure~\ref{fig:fig2-affy}) and the sequencing cohort (RNA-Seq, $n=261$, Figure~\ref{fig:fig2-rnaseq}). In each figure, Panel A shows the quadrant classification, Panel B the marker heatmap ordered by state, Panels C and D the stromal and purity distributions, and Panel E the $k$-means validation.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/figure2_identification_and_validation_affymetrix.png}
+\caption{Identification and validation of epithelial, hybrid and mesenchymal states in the primary TCGA-OV cohort (Affymetrix microarray, $n=465$). (A) Tan epithelial vs mesenchymal score with median thresholds. (B) Heatmap of EMT marker expression by state. (C) Stromal score across states. (D) Tumor purity across states. (E) $k$-means clustering ($k=3$) with concordance counts.}
+\label{fig:fig2-affy}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/figure2_identification_and_validation.png}
+\caption{Identification and validation of epithelial, hybrid and mesenchymal states in the TCGA-OV RNA-Seq validation cohort ($n=261$). (A) Tan epithelial vs mesenchymal score with median thresholds. (B) Heatmap of EMT marker expression by state. (C) Stromal score across states. (D) Tumor purity across states. (E) $k$-means clustering ($k=3$) with concordance counts.}
+\label{fig:fig2-rnaseq}
+\end{figure}
+
+\section{Diagnostic: What Each Axis Measures}\label{sec:diag}
+The validation results raise a direct question: how much of each classification axis is stroma? To answer it, each Tan arm was correlated with the microenvironment scores (Figure~\ref{fig:diag}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/diag_axes_rnaseq.png}
+\caption{Diagnostic decomposition of the two classification axes, RNA-Seq ($n=261$). (A) The Tan mesenchymal score is almost collinear with stromal score. (B) The Tan epithelial score is independent of tumor purity. Colours show the assigned EMT state.}
+\label{fig:diag}
+\end{figure}
+
+The result is clear-cut. The mesenchymal axis correlates with stromal score at $r=0.920$ on RNA-Seq ($p=4\times10^{-107}$) and $r=0.897$ on the microarray, so stromal content alone explains about 85\% of its variance. The epithelial axis, in contrast, is essentially uncorrelated with purity ($r=0.023$, $p=0.71$; microarray $r=0.060$, $p=0.19$) and only weakly related to stroma ($r=-0.17$). The two axes therefore measure different things. The epithelial axis captures variation in epithelial programme activity that is not a by-product of how much tumor the sample contains, which is the behaviour expected of a tumor-intrinsic signal. The mesenchymal axis is, to a first approximation, a stromal-content axis.
+
+This explains the validation results. The boundary between epithelial and mesenchymal-side states runs along the mesenchymal axis, so the strong differences in stromal score and purity across states (Table~\ref{tab:val-env}) are partly built into the classification rather than independently confirming it. It also explains why clustering cannot separate hybrid from mesenchymal tumors: the two differ mainly on the epithelial axis, which carries less variance than the stroma-driven mesenchymal axis.
+
+\section{Overall Discussion}
+Taken together, the results answer the objective of Task 2 as follows. In bulk TCGA ovarian transcriptomes, the observed association between EMT scores and stromal score reflects \emph{mainly} stromal contribution, and only partly tumor-cell heterogeneity. The evidence is: (i) EMT scores track stromal score far more strongly than immune score; (ii) the association survives purity adjustment, which given how purity is computed means it is tied to stroma specifically; (iii) stromal score and purity explain between 28\% and 83\% of EMT score variance depending on the signature; (iv) the mesenchymal arm of the best signature is about 85\% explained by stroma; and (v) the markers that best discriminate the inferred states are classic fibroblast genes.
+
+The genuine tumor-cell signal lies mainly on the epithelial side. Loss of epithelial programme activity varies across tumors independently of purity, and it is this axis that a stroma-aware analysis should rely on. These findings agree with the colorectal studies of Isella et al. and Calon et al. \cite{isella2015,calon2015}, and with the ovarian literature describing a stroma-rich, poor-prognosis mesenchymal subtype \cite{tothill2008,verhaak2013}. They suggest that the TCGA-OV ``mesenchymal'' signal is to a large extent a stromal signal.
+
+\chapter{Conclusions and Future Scope}\label{ch:conc}
+
+\section{Conclusions}
+This thesis examined whether EMT scores derived from bulk transcriptomes of ovarian cancer measure EMT in tumor cells or the amount of stroma in the sample. The main conclusions are:
+\begin{enumerate}
+\item \textbf{EMT scores are strongly associated with stromal content.} All three signatures correlate with ESTIMATE stromal score ($r=0.51$--$0.86$) on 465 microarray and 261 RNA-Seq tumors, with the same ranking on both platforms (Hallmark $>$ Tan $>$ canonical).
+\item \textbf{The association persists after purity adjustment.} $\beta_1$ remained positive and highly significant for every signature ($p<10^{-16}$). Because purity is derived from stromal plus immune score, this shows that EMT scores follow the stromal compartment specifically; it does not by itself demonstrate tumor-cell EMT.
+\item \textbf{Hallmark EMT behaves mostly as a stromal marker.} Stroma and purity explain 83\% of its variance, and its association with stroma was unchanged by adjustment. It should not be used on its own to infer tumor-cell EMT from bulk data.
+\item \textbf{The Tan signature is the most suitable for state classification.} It is the only signature with two large, separately scorable arms, which makes a hybrid E/M state definable at all.
+\item \textbf{The epithelial axis carries the tumor-intrinsic signal.} The Tan epithelial score is independent of purity, while the mesenchymal score is about 85\% explained by stroma. Inferred hybrid and mesenchymal states are therefore substantially stroma-rich states.
+\item \textbf{Clustering supports two groups, not three.} Unsupervised clustering separates epithelial from non-epithelial tumors but does not distinguish hybrid from mesenchymal tumors.
+\end{enumerate}
+
+\section{Limitations and Future Scope}
+\subsection{Limitations of the Current Study}
+\begin{itemize}
+\item \textbf{ESTIMATE is itself an inference.} Stromal score and purity are computed from expression, not measured, and ESTIMATE's stromal genes overlap biologically with EMT genes. Some of the correlation may reflect shared genes rather than shared biology.
+\item \textbf{Median thresholds fix group sizes.} The quadrant method produces near-equal groups by construction and has no notion of uncertainty for samples near the thresholds.
+\item \textbf{Mean-$z$ scoring.} The simple mean of standardised values is sensitive to genes with high variance and to platform coverage; rank-based methods might behave differently.
+\item \textbf{Cohort size and composition.} Only 261 tumors had RNA-Seq data, and TCGA-OV samples are mostly high-grade serous primary tumors, so the conclusions may not extend to other histologies or to metastatic lesions.
+\item \textbf{No ground truth.} Without single-cell or microdissected data, the tumor-cell share of each score can only be bounded, not measured.
+\end{itemize}
+
+\subsection{Future Scope and Enhancements}
+\begin{itemize}
+\item \textbf{Stroma-corrected classification.} Replace the Tan mesenchymal score with its residual after regressing out stromal score and purity, then repeat the classification and validation. If hybrid and mesenchymal states survive this correction, they are much stronger candidates for tumor-cell states.
+\item \textbf{Remove overlapping genes.} Rescore each EMT signature after excluding genes that also belong to the ESTIMATE stromal signature, to test how much of the correlation comes from shared genes.
+\item \textbf{Single-cell reference.} Use public ovarian single-cell RNA-Seq data to label each signature gene as expressed by malignant cells or by fibroblasts, and build a tumor-cell-specific EMT signature for bulk scoring.
+\item \textbf{Alternative deconvolution.} Compare ESTIMATE with methods that estimate individual cell types and with copy-number-based purity estimates such as ABSOLUTE, which do not depend on expression.
+\item \textbf{Clinical association.} Test whether the purity-independent epithelial axis, rather than the stroma-driven mesenchymal axis, is associated with survival or platinum response in TCGA-OV.
+\item \textbf{Robust state definitions.} Replace median thresholds with mixture models or consensus clustering that report how confidently each tumor is assigned.
+\end{itemize}
+
+\clearpage
+\addcontentsline{toc}{chapter}{Bibliography}
+\bibliographystyle{ieeetr}
+\bibliography{refs}
+
+\end{document}

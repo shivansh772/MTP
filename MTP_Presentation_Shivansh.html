@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MTP Presentation - Shivansh Singh Parihar (25CS60R30)</title>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-light: #3b82f6;
+    --accent: #d97706;
+    --bg: #0f172a;
+    --card-bg: #1e293b;
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+  body { background: var(--bg); color: var(--text); overflow: hidden; height: 100vh; display: flex; flex-direction: column; }
+  
+  .slide-container { flex: 1; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .slide { position: absolute; width: 92%; max-width: 1200px; height: 86vh; max-height: 720px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 40px; display: none; flex-direction: column; box-shadow: 0 20px 40px rgba(0,0,0,0.5); overflow-y: auto; }
+  .slide.active { display: flex; animation: fadeIn 0.3s ease-out; }
+  
+  @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+
+  .slide-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary-light); padding-bottom: 12px; margin-bottom: 24px; }
+  .slide-title { font-size: 26px; font-weight: 700; color: #60a5fa; }
+  .slide-num { font-size: 14px; font-weight: 600; color: var(--text-muted); background: #0f172a; padding: 4px 10px; border-radius: 12px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; flex: 1; align-items: center; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; flex: 1; }
+  
+  .card { background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border); border-radius: 8px; padding: 18px; }
+  .card h3 { color: #38bdf8; font-size: 17px; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 6px; }
+  .card p, .card li { font-size: 14px; line-height: 1.6; color: #cbd5e1; }
+  ul { list-style: square; padding-left: 20px; }
+  li { margin-bottom: 8px; }
+  
+  .highlight { color: #f59e0b; font-weight: 600; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 700; margin-right: 6px; }
+  .badge-blue { background: #1d4ed8; color: white; }
+  .badge-purple { background: #7e22ce; color: white; }
+  .badge-green { background: #047857; color: white; }
+  
+  .img-box { text-align: center; background: white; border-radius: 8px; padding: 10px; border: 1px solid var(--border); }
+  .img-box img { max-width: 100%; max-height: 380px; object-fit: contain; }
+  .img-caption { font-size: 12px; color: #475569; margin-top: 6px; font-weight: 600; }
+
+  .table-box { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+  .table-box th, .table-box td { border: 1px solid #475569; padding: 8px 10px; text-align: left; }
+  .table-box th { background: #1e3a8a; color: white; }
+  .table-box tr:nth-child(even) { background: rgba(255,255,255,0.03); }
+
+  .controls { height: 60px; background: #0b1120; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; padding: 0 40px; }
+  .btn { background: var(--primary); color: white; border: none; padding: 8px 18px; border-radius: 6px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+  .btn:hover { background: var(--primary-light); }
+  .note-box { font-size: 13px; color: var(--text-muted); }
+  
+  .title-hero { text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; }
+  .title-hero h1 { font-size: 32px; color: #60a5fa; line-height: 1.3; max-width: 900px; margin-bottom: 24px; }
+  .title-hero h2 { font-size: 18px; color: #94a3b8; font-weight: 400; margin-bottom: 30px; }
+  .author-card { background: rgba(30, 41, 59, 0.8); border: 1px solid var(--border); padding: 16px 28px; border-radius: 8px; margin-bottom: 20px; text-align: center; }
+  .author-card .name { font-size: 20px; font-weight: 700; color: #f8fafc; }
+  .author-card .roll { font-size: 15px; color: #38bdf8; }
+  .author-card .guide { font-size: 15px; color: #cbd5e1; margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<div class="slide-container">
+
+  <!-- Slide 1: Title -->
+  <div class="slide active" id="slide-1">
+    <div class="title-hero">
+      <img src="figures/iitkgp_logo.png" style="height: 80px; margin-bottom: 20px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));">
+      <h1>Disentangling Tumor-Cell Epithelial–Mesenchymal Transition from Stromal Contamination in TCGA Ovarian Cancer</h1>
+      <h2>Master of Technology Thesis Presentation</h2>
+      <div class="author-card">
+        <div class="name">Shivansh Singh Parihar</div>
+        <div class="roll">Roll No: 25CS60R30</div>
+        <div class="guide">Under the guidance of: <b>Prof. Pralay Mitra</b></div>
+      </div>
+      <p style="color: #64748b; font-size: 14px; font-weight: 600;">Department of Computer Science and Engineering<br>Indian Institute of Technology Kharagpur</p>
+    </div>
+  </div>
+
+  <!-- Slide 2: Clinical Background & Motivation -->
+  <div class="slide" id="slide-2">
+    <div class="slide-header">
+      <div class="slide-title">1. Clinical Problem & Biological Background</div>
+      <div class="slide-num">Slide 2 / 12</div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>High-Grade Serous Ovarian Carcinoma (HGSOC)</h3>
+        <ul>
+          <li><b>Lethal Malignancy:</b> Most lethal gynaecological cancer; typically diagnosed at advanced Stage III/IV.</li>
+          <li><b>Unique Mode of Spread:</b> Unlike most carcinomas that spread hematogenously (via blood), ovarian cancer disseminates <b>transcoelomically</b> across the peritoneal cavity.</li>
+          <li><b>Cellular Spheroids:</b> Detached tumor cells survive in peritoneal fluid/ascites as multicellular aggregates before implanting on the omentum.</li>
+          <li><b>Molecular Subtypes:</b> TCGA classified HGSOC into 4 subtypes: <i>Differentiated, Immunoreactive, Proliferative,</i> and <b>Mesenchymal</b>.</li>
+          <li>The <b>Mesenchymal subtype</b> exhibits the highest recurrence and poorest patient survival.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>What is Epithelial–Mesenchymal Transition (EMT)?</h3>
+        <ul>
+          <li>A developmental programme hijacked in carcinoma metastasis.</li>
+          <li><b>Epithelial traits:</b> Apical-basal polarity, tight junctions, adherence (e.g., <i>CDH1 / E-Cadherin</i>).</li>
+          <li><b>Mesenchymal traits:</b> Spindle morphology, motility, ECM remodeling (e.g., <i>VIM, FN1, ZEB1</i>).</li>
+          <li><b>The Continuum (Hybrid E/M):</b> Cells frequently exist in intermediate states retaining partial adhesion while gaining migration.</li>
+          <li><span class="highlight">Core Relevance:</span> Ovarian spheroids require epithelial glue to stay grouped while needing mesenchymal traits to survive anchorage loss!</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 3: The Core Research Question -->
+  <div class="slide" id="slide-3">
+    <div class="slide-header">
+      <div class="slide-title">2. The Bulk Transcriptome Confounder & Research Question</div>
+      <div class="slide-num">Slide 3 / 12</div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>The Bulk Transcriptomics Confounder</h3>
+        <ul>
+          <li>Clinical cancer cohorts (e.g., TCGA) profile <b>bulk tissue homogenates</b>, averaging transcripts over:
+            <ul style="margin-top: 6px;">
+              <li>Malignant epithelial cells</li>
+              <li>Cancer-Associated Fibroblasts (CAFs)</li>
+              <li>Endothelial & vascular cells</li>
+              <li>Infiltrating immune leukocytes</li>
+            </ul>
+          </li>
+          <li><b>The Overlap Problem:</b> Canonical mesenchymal markers (<i>VIM, FN1, ACTA2, SPARC</i>, collagens) are <b>natively expressed at high levels by fibroblasts</b>!</li>
+          <li>In colorectal cancer, xenograft studies showed the "mesenchymal" signature was almost entirely host mouse stroma.</li>
+        </ul>
+      </div>
+      <div class="card" style="border-left: 4px solid #f59e0b;">
+        <h3>Central Research Question</h3>
+        <p style="font-size: 16px; color: #f8fafc; font-style: italic; margin-bottom: 16px;">
+          "Does the elevated EMT score observed in bulk ovarian cancer reflect genuine tumor-cell plasticity, or is it merely an artifact of non-malignant stromal contamination?"
+        </p>
+        <h4 style="color: #38bdf8; font-size: 14px; margin-bottom: 8px;">Key Objectives:</h4>
+        <ol style="padding-left: 20px; font-size: 13px; line-height: 1.6; color: #cbd5e1;">
+          <li>Quantify EMT vs. Stroma association across signatures & profiling technologies.</li>
+          <li>Perform <b>purity-adjusted multiple regression</b> to test if EMT survives purity control.</li>
+          <li>Determine which signature best separates tumor-intrinsic EMT states.</li>
+          <li>Classify & validate <b>Epithelial, Hybrid, and Mesenchymal</b> states.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 4: Methodology & Datasets -->
+  <div class="slide" id="slide-4">
+    <div class="slide-header">
+      <div class="slide-title">3. Methodology, Cohorts & Signatures</div>
+      <div class="slide-num">Slide 4 / 12</div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Cohorts & ESTIMATE Deconvolution</h3>
+        <ul>
+          <li><b>Primary Discovery Cohort (~500 samples):</b><br>
+            Affymetrix Microarray (<tt>HT_HG-U133A</tt>), <b>n = 465</b> primary solid tumors (<tt>-01</tt>).
+          </li>
+          <li><b>Cross-Platform Validation Cohort:</b><br>
+            Illumina RNA-Seq (<tt>HiSeqV2</tt>), <b>n = 261</b> primary solid tumors.
+          </li>
+          <li><b>ESTIMATE Algorithm (Yoshihara et al.):</b>
+            <ul style="margin-top: 4px;">
+              <li>141-gene <i>Stromal Score</i> (CAFs, endothelial)</li>
+              <li>141-gene <i>Immune Score</i> (lymphocytes, leukocytes)</li>
+              <li><i>Tumor Purity:</i> $\cos(0.605 + 0.000147 	imes 	ext{ESTIMATE})$</li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Three Published EMT Signatures</h3>
+        <ul>
+          <li><span class="badge badge-blue">Canonical 16-Gene</span> <b>(Creighton et al.):</b>
+            <br>3 epithelial (<i>CDH1, DSP, OCLN</i>) & 13 mesenchymal genes.
+            23	ext{EMT} = \overline{z}_{	ext{Mes}} - \overline{z}_{	ext{Epi}}23
+          </li>
+          <li><span class="badge badge-purple">Tan Generic Tumor EMT</span> <b>(315 genes):</b>
+            <br>Curated specifically across tumor cell lines to exclude stromal genes. Decoupled into 144 Epithelial and 170 Mesenchymal genes.
+          </li>
+          <li><span class="badge badge-green">MSigDB Hallmark EMT</span> <b>(200 genes):</b>
+            <br>Consensus pro-EMT set; <b>unidirectional</b> (no epithelial arm; heavily loaded with collagens & ECM matrix).
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 5: Task 1 Results -->
+  <div class="slide" id="slide-5">
+    <div class="slide-header">
+      <div class="slide-title">4. Task 1: EMT Scores Strongly Track Stromal Content</div>
+      <div class="slide-num">Slide 5 / 12</div>
+    </div>
+    <div class="grid-2">
+      <div>
+        <table class="table-box">
+          <thead>
+            <tr>
+              <th>Cohort</th>
+              <th>EMT Signature</th>
+              <th>Pearson $</th>
+              <th>Spearman $ho$</th>
+              <th>hBcvalue</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td rowspan="3"><b>Affymetrix<br>(n = 465)</b></td>
+              <td>Canonical 16-gene</td>
+              <td><b>0.512</b></td>
+              <td>0.540</td>
+              <td>.2 	imes 10^{-32}$</td>
+            </tr>
+            <tr>
+              <td>Tan Tumor 315</td>
+              <td><b>0.773</b></td>
+              <td>0.772</td>
+              <td>.8 	imes 10^{-93}$</td>
+            </tr>
+            <tr>
+              <td>Hallmark EMT</td>
+              <td><b>0.848</b></td>
+              <td>0.826</td>
+              <td>.9 	imes 10^{-130}$</td>
+            </tr>
+            <tr>
+              <td rowspan="3"><b>RNA-Seq<br>(n = 261)</b></td>
+              <td>Canonical 16-gene</td>
+              <td><b>0.585</b></td>
+              <td>0.639</td>
+              <td>.4 	imes 10^{-25}$</td>
+            </tr>
+            <tr>
+              <td>Tan Tumor 315</td>
+              <td><b>0.714</b></td>
+              <td>0.750</td>
+              <td>.5 	imes 10^{-42}$</td>
+            </tr>
+            <tr>
+              <td>Hallmark EMT</td>
+              <td><b>0.858</b></td>
+              <td>0.844</td>
+              <td>.1 	imes 10^{-77}$</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="card" style="margin-top: 14px;">
+          <p><b>Key Observations:</b></p>
+          <ul style="font-size: 13px;">
+            <li>Every correlation is strong, positive, and overwhelmingly significant ( < 10^{-24}$).</li>
+            <li>Identical ranking across platforms: <b>Hallmark &gt; Tan &gt; Canonical</b>.</li>
+            <li>Proves EMT-stroma coupling is biological, not a technical artifact.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="img-box">
+        <img src="figures/rnaseq_emt_tan_315_vs_stroma.png" alt="Tan EMT vs Stroma">
+        <div class="img-caption">Tan 315-gene EMT Score vs. ESTIMATE Stromal Score (r = 0.714, p = 6.5e-42)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 6: Microenvironment Deconvolution Heatmap -->
+  <div class="slide" id="slide-6">
+    <div class="slide-header">
+      <div class="slide-title">5. Task 2 (Step 1): Microenvironment Deconvolution Structure</div>
+      <div class="slide-num">Slide 6 / 12</div>
+    </div>
+    <div class="grid-2">
+      <div class="img-box">
+        <img src="figures/task2_deconvolution_correlation_heatmap_affymetrix.png" alt="Correlation Heatmap">
+        <div class="img-caption">Correlation Matrix: Microenvironment & EMT Scores (Affymetrix n = 465)</div>
+      </div>
+      <div class="card">
+        <h3>Selective Infiltration Coupling</h3>
+        <ul>
+          <li><b>Purity Coupling:</b> Tumor purity is strongly inversely correlated with both Stroma ( = -0.90$) and Immune ( = -0.91$) scores, as expected by definition.</li>
+          <li><b>Specific Stroma Dependency:</b>
+            <table class="table-box" style="margin: 10px 0;">
+              <tr>
+                <th>EMT Signature</th>
+                <th>vs. Stromal Score</th>
+                <th>vs. Immune Score</th>
+              </tr>
+              <tr>
+                <td>Canonical 16</td>
+                <td><b>r = +0.51</b></td>
+                <td>r = +0.26</td>
+              </tr>
+              <tr>
+                <td>Tan Tumor 315</td>
+                <td><b>r = +0.77</b></td>
+                <td>r = +0.33</td>
+              </tr>
+              <tr>
+                <td>Hallmark 200</td>
+                <td><b>r = +0.85</b></td>
+                <td>r = +0.37</td>
+              </tr>
+            </table>
+          </li>
+          <li><span class="highlight">Core Finding:</span> EMT scores correlate over <b>2x more strongly with stroma than with immune infiltrates</b>. The signal is specifically driven by fibroblasts and matrix remodeling, not general leukocyte infiltration.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 7: Purity-Adjusted Regression -->
+  <div class="slide" id="slide-7">
+    <div class="slide-header">
+      <div class="slide-title">6. Task 2 (Step 2): Purity-Adjusted Regression Analysis</div>
+      <div class="slide-num">Slide 7 / 12</div>
+    </div>
+    <div class="grid-2">
+      <div class="img-box">
+        <img src="figures/task2_step2_purity_adjusted_summary_affymetrix.png" alt="Regression Summary">
+        <div class="img-caption">Original vs. Purity-Adjusted Association (Affymetrix n = 465)</div>
+      </div>
+      <div class="card">
+        <h3>Multiple Linear Regression Model</h3>
+        <p style="font-size: 14px; background: rgba(0,0,0,0.3); padding: 8px; border-radius: 4px; margin-bottom: 12px;">
+          $	ext{EMT} = eta_0 + eta_1(	ext{Stroma}) + eta_2(	ext{Purity}) + \epsilon$
+        </p>
+        <p><b>Does EMT remain associated with stroma after controlling for purity?</b></p>
+        <ul style="margin-top: 8px;">
+          <li><span class="highlight">YES:</span> Adjusted slope $eta_1 &gt; 0$ and  &lt; 10^{-16}$ for all signatures.</li>
+          <li><b>Canonical 16:</b> Partial  = 0.375$ ( = 5.9	imes 10^{-17}$), ^2 = 0.28$.</li>
+          <li><b>Tan 315:</b> Partial  = 0.650$ ( = 5.2	imes 10^{-57}$), ^2 = 0.64$.</li>
+          <li><b>Hallmark 200:</b> Partial  = 0.781$ ( = 2.4	imes 10^{-96}$), ^2 = 0.78$.</li>
+        </ul>
+        <div style="margin-top: 14px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;">
+          <p style="font-size: 13px; color: #fca5a5;"><b>Warning for Hallmark EMT:</b> Stroma and purity explain <b>78% to 83% of its entire variance</b> (^2 = 0.78-0.83$). In bulk tumors, Hallmark EMT acts predominantly as a fibroblast marker!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 8: Signature Comparison -->
+  <div class="slide" id="slide-8">
+    <div class="slide-header">
+      <div class="slide-title">7. Task 2 (Step 3): Comparative Evaluation of EMT Signatures</div>
+      <div class="slide-num">Slide 8 / 12</div>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <h3>Canonical 16-Gene</h3>
+        <p style="color: #94a3b8; font-size: 12px; margin-bottom: 8px;">Gibbons & Creighton</p>
+        <ul>
+          <li><b>Composition:</b> 3 epithelial / 13 mesenchymal genes.</li>
+          <li><b>Direction:</b> Bidirectional ( - E$).</li>
+          <li><b>Stroma ^2$:</b> 0.28 - 0.38 (lowest stromal dependency).</li>
+          <li><span style="color: #f87171;">Limitation:</span> Single 1D scalar score; epithelial side rests on only 3 genes; 4 mesenchymal genes (<i>FOXC2, MMP3, SOX10, GSC</i>) barely expressed in ovary.</li>
+        </ul>
+      </div>
+      <div class="card" style="border: 2px solid #38bdf8;">
+        <h3 style="color: #38bdf8;">Tan Generic Tumor EMT &#9733;</h3>
+        <p style="color: #38bdf8; font-size: 12px; margin-bottom: 8px;"><b>MOST SUITABLE SIGNATURE</b></p>
+        <ul>
+          <li><b>Composition:</b> 144 epithelial & 170 mesenchymal genes.</li>
+          <li><b>Curation:</b> Screened across cancer cell lines specifically to filter out stromal genes.</li>
+          <li><b>Decoupled Scoring:</b> Yields separate <b>Epithelial</b> and <b>Mesenchymal</b> axes.</li>
+          <li><span style="color: #4ade80;">Key Advantage:</span> Enables 2D quadrant classification and identifies <b>Hybrid E/M</b> tumors.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>MSigDB Hallmark EMT</h3>
+        <p style="color: #94a3b8; font-size: 12px; margin-bottom: 8px;">Liberzon et al.</p>
+        <ul>
+          <li><b>Composition:</b> 200 pro-EMT genes.</li>
+          <li><b>Direction:</b> Unidirectional (no epithelial subtraction).</li>
+          <li><b>Stroma ^2$:</b> 0.78 - 0.83 (extreme stromal burden).</li>
+          <li><span style="color: #f87171;">Limitation:</span> Overloaded with CAF structural genes (<i>COL1A1, COL1A2, VCAN, LUM, BGN</i>). Conflates fibroblast infiltration with cancer cell EMT.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 9: State Classification (Figure 2) -->
+  <div class="slide" id="slide-9">
+    <div class="slide-header">
+      <div class="slide-title">8. Task 2 (Step 4 & 5): 2D State Classification & Figure 2</div>
+      <div class="slide-num">Slide 9 / 12</div>
+    </div>
+    <div class="grid-2">
+      <div class="img-box">
+        <img src="figures/figure2_identification_and_validation_affymetrix.png" alt="Figure 2 Affymetrix">
+        <div class="img-caption">Figure 2: Identification & Validation of EMT States (Affymetrix n = 465)</div>
+      </div>
+      <div class="card">
+        <h3>2D Decoupled State Stratification</h3>
+        <p>Using cohort medians of Tan Epithelial and Mesenchymal scores:</p>
+        <ul style="margin-top: 8px;">
+          <li><span class="badge badge-blue">Epithelial</span> <b>(n = 118, 25.4%):</b><br> High Epi ( \ge 0$), Low Mes ( &lt; 0$).</li>
+          <li><span class="badge" style="background:#dc2626; color:white;">Mesenchymal</span> <b>(n = 118, 25.4%):</b><br> Low Epi ( &lt; 0$), High Mes ( \ge 0$).</li>
+          <li><span class="badge badge-purple">Hybrid E/M</span> <b>(n = 115, 24.7%):</b><br> Co-express High Epi AND High Mes.</li>
+          <li><span class="badge" style="background:#64748b; color:white;">Low EMT / Indeterminate</span> <b>(n = 114, 24.5%):</b><br> Low expression across both programs.</li>
+        </ul>
+        <div style="margin-top: 14px; padding: 10px; background: rgba(56, 189, 248, 0.1); border-radius: 6px;">
+          <p style="font-size: 13px; color: #bae6fd;"><b>Biological Relevance:</b> High-grade serous ovarian cancer cells spread as peritoneal clusters. Retaining epithelial adhesion while gaining mesenchymal motility represents the critical metastatic phenotype!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 10: Validation of States -->
+  <div class="slide" id="slide-10">
+    <div class="slide-header">
+      <div class="slide-title">9. Biological & Unsupervised Clustering Validation</div>
+      <div class="slide-num">Slide 10 / 12</div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Marker Expression Patterns (Panel B)</h3>
+        <ul>
+          <li><b>Epithelial Markers (CDH1, DSP, OCLN):</b><br> Peak strongly in Epithelial tumors; extinguished in Mesenchymal tumors ( &lt; 10^{-4}$).</li>
+          <li><b>Mesenchymal Effectors (VIM, FN1, ACTA2, ZEB1):</b><br> Strongly induced in Mesenchymal and Hybrid tumors ( &lt; 10^{-12}$).</li>
+          <li><b>The Hybrid Signature:</b> Actively co-expresses adhesion (<i>CDH1</i> mean  = +0.01$) alongside motility (<i>FN1</i> mean  = +0.74$, <i>ACTA2</i> mean  = +0.80$).</li>
+          <li><i>CDH2</i> does not undergo classic cadherin switching, consistent with serous ovarian carcinoma biology.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Microenvironment & Unsupervised Clustering (Panels C, D, E)</h3>
+        <ul>
+          <li><b>Stromal Score (Panel C):</b> Increases by &gt;1200 units from Epithelial (hBc750$) to Mesenchymal ($+471$), ANOVA  = 2.14 	imes 10^{-78}$.</li>
+          <li><b>Tumor Purity (Panel D):</b> Epithelial tumors have highest purity (85.6%), while Mesenchymal tumors drop to 68.9% ( = 1.19 	imes 10^{-49}$).</li>
+          <li><b>K-Means Clustering (=3$, Panel E):</b><br>
+            Separates epithelial-dominant vs. mesenchymal/hybrid clusters with near-zero cross-contamination.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 11: Diagnostic Revelation -->
+  <div class="slide" id="slide-11">
+    <div class="slide-header">
+      <div class="slide-title">10. Diagnostic Decomposition: What Does Each Axis Measure?</div>
+      <div class="slide-num">Slide 11 / 12</div>
+    </div>
+    <div class="grid-2">
+      <div class="img-box">
+        <img src="figures/diag_axes_rnaseq.png" alt="Diagnostic Decomposition">
+        <div class="img-caption">Diagnostic Decomposition of Tan Classification Axes</div>
+      </div>
+      <div class="card">
+        <h3>The Fundamental Asymmetry</h3>
+        <ul>
+          <li><span style="color: #f87171; font-weight:700;">The Mesenchymal Arm is Stroma Collinear:</span>
+            <br>Tan Mesenchymal score correlates with ESTIMATE Stromal score at:
+            <br><b>r = 0.920</b> on RNA-Seq ( = 4 	imes 10^{-107}$)
+            <br><b>r = 0.897</b> on Affymetrix
+            <br>Stromal content explains <b>~85% of the variance</b> of the mesenchymal axis!
+          </li>
+          <li style="margin-top: 14px;"><span style="color: #4ade80; font-weight:700;">The Epithelial Arm is Tumor-Intrinsic:</span>
+            <br>Tan Epithelial score is <b>completely uncorrelated with tumor purity</b>:
+            <br><b>r = 0.023</b> ( = 0.71$) on RNA-Seq
+            <br><b>r = 0.060</b> ( = 0.19$) on Affymetrix
+          </li>
+          <li style="margin-top: 14px;"><span class="highlight">Scientific Takeaway:</span> Loss of epithelial traits represents the true, unconfounded cancer-cell-intrinsic program! Mesenchymal gain in bulk profiles is heavily contaminated by stromal fibroblasts.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 12: Conclusions & Future Scope -->
+  <div class="slide" id="slide-12">
+    <div class="slide-header">
+      <div class="slide-title">11. Conclusions & Future Research Directions</div>
+      <div class="slide-num">Slide 12 / 12</div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Conclusions</h3>
+        <ol style="padding-left: 18px; font-size: 13px; line-height: 1.6;">
+          <li><b>EMT Tracks Stroma:</b> Bulk EMT scores strongly correlate with stroma across platforms (Hallmark &gt; Tan &gt; Canonical).</li>
+          <li><b>Association Persists Under Purity Control:</b> Purity-adjusted $eta_1 &gt; 0$ ( &lt; 10^{-16}$). Because purity is a function of stroma + immune, this confirms EMT specifically follows the stromal compartment.</li>
+          <li><b>Hallmark EMT is a Stroma Confounder:</b> Over 80% variance explained by stroma/purity (^2 = 0.83$).</li>
+          <li><b>Tan Signature is Optimal:</b> Decouples Epithelial and Mesenchymal dimensions, enabling resolution of 115 Hybrid E/M tumors.</li>
+          <li><b>Epithelial Axis is Tumor-Intrinsic:</b> Independent of purity ( = 0.02$), while mesenchymal axis is 85% stroma.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>Future Directions</h3>
+        <ul>
+          <li><b>Stroma-Corrected Classification:</b> Regress out stromal score and purity from the mesenchymal axis and classify on the residuals.</li>
+          <li><b>Filter Overlapping ECM Genes:</b> Remove genes shared between ESTIMATE stroma and EMT signatures.</li>
+          <li><b>Single-Cell RNA-Seq Dissection:</b> Reference ovarian scRNA-seq to separate CAF transcripts from malignant cell plasticity.</li>
+          <li><b>Clinical Survival Analysis:</b> Test whether the purity-independent epithelial axis predicts platinum resistance or patient prognosis.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Presentation Controls -->
+<div class="controls">
+  <button class="btn" onclick="prevSlide()">&#8592; Previous</button>
+  <div class="note-box">Use <b>Left / Right Arrow Keys</b> to navigate &bull; Press <b>F11</b> for Full Screen</div>
+  <button class="btn" onclick="nextSlide()">Next &#8594;</button>
+</div>
+
+<script>
+  let currentSlide = 1;
+  const totalSlides = 12;
+
+  function showSlide(n) {
+    document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+    currentSlide = ((n - 1 + totalSlides) % totalSlides) + 1;
+    document.getElementById('slide-' + currentSlide).classList.add('active');
+  }
+
+  function nextSlide() { showSlide(currentSlide + 1); }
+  function prevSlide() { showSlide(currentSlide - 1); }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+    if (e.key === 'ArrowLeft') prevSlide();
+  });
+</script>
+
+</body>
+</html>
